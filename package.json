@@ -1,0 +1,19 @@
+{
+  "name": "nsph-valve-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "單向閥 操作台：每天告訴你各閥門開關、建議比例與買賣股數",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node tests/golden.test.mjs",
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/screen-orientation": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

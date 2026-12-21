@@ -1,0 +1,6 @@
+{
+  "appId": "tw.nsph.valve",
+  "appName": "單向閥",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0B0D0E" }
+}

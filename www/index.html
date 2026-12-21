@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0D0E">
+<link rel="icon" href="data:,">
+<title>單向閥 操作台</title>
+<style>
+  :root{--bg:#0B0D0E;--panel:#141719;--border:#232830;--grid:#1B2026;--amber:#D4A94A;--teal:#4AABAA;--text:#E0D8CC;
+        --dim:#7A8090;--red:#D9644F;--green:#5DBB7A;--yellow:#E0B84A;
+        --mono:'JetBrains Mono','Fira Code',Consolas,'Roboto Mono',ui-monospace,monospace;--sans:'Inter',-apple-system,'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif;
+        --fs:15px;--pad:16px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:var(--fs) var(--sans)}
+  body{padding:max(10px,env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) 12px max(var(--pad),env(safe-area-inset-left))}
+  .wrap{max-width:1400px;margin:0 auto}
+  .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  h1{font-size:var(--fs);margin:0;color:var(--teal);font-family:var(--mono);letter-spacing:.05em;white-space:nowrap}
+  .stat{font:var(--fs) var(--mono);color:var(--dim);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{padding:1px 8px;border-radius:3px}
+  .open{background:#14281C;color:var(--green)} .closed{background:#1E2228;color:var(--dim)}
+  .btns{display:flex;gap:6px}
+  button{font:var(--fs) var(--sans);padding:4px 12px;border-radius:4px;cursor:pointer;border:1px solid var(--border);background:var(--panel);color:var(--text);white-space:nowrap}
+  button:active{border-color:var(--amber);color:var(--amber)}
+  @media (hover:hover){button:hover{border-color:var(--amber);color:var(--amber)}}
+  button.primary{border-color:var(--amber);background:#2A2416;color:var(--amber)}
+  .warn{background:#2C1714;color:#E8907E;border:1px solid #5A2A22;border-radius:4px;padding:4px 12px;margin-top:6px}
+  .warn.info{color:var(--teal);background:#0F2222;border-color:#1F4444}
+  .banner{display:flex;align-items:center;gap:16px;margin:6px 0;padding:5px 14px;border-radius:6px;border:1px solid var(--border);background:var(--panel)}
+  .cd{font:600 32px/1 var(--mono);min-width:80px;text-align:center}
+  .cd small{display:block;font:12px var(--sans);color:var(--dim);margin-top:2px}
+  .cd.g{color:var(--green)} .cd.y{color:var(--yellow)} .cd.r{color:var(--red)}
+  .bmsg{font-size:16px;line-height:1.45} .bmsg b{color:var(--amber)} .bmsg .why{color:var(--dim);font-size:var(--fs)}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font:var(--fs) var(--mono)}
+  th{color:var(--dim);font-weight:400;text-align:right;padding:5px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+  td{padding:4px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+  th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+  tr.act td{background:#1C1810} tr.act td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
+  tr.total td{border-bottom:none;color:var(--amber)}
+  .name{font-weight:700}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:0}
+  .g{color:var(--green)} .r{color:var(--red)} .y{color:var(--yellow)} .d{color:var(--dim)}
+  .buy{color:var(--green)} .sell{color:var(--red)} .muted{opacity:.45} .flag{color:var(--amber)}
+  .foot{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:6px;font:var(--fs) var(--mono);color:var(--dim)}
+  .foot b{color:var(--text);font-weight:600} .foot .big{font-size:19px}
+  input{background:#0E1112;border:1px solid var(--border);color:var(--text);font:var(--fs) var(--mono);padding:2px 6px;border-radius:4px}
+  input:focus{outline:none;border-color:var(--amber)}
+  .msg{font:var(--fs) var(--mono);color:var(--teal)} .err{color:#E8907E}
+  #msg{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#0F2222;border:1px solid #1F4444;border-radius:6px;padding:6px 14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:8;max-width:90vw}
+  #msg.on{opacity:1}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:9;padding:12px}
+  .modal.on{display:flex}
+  .box{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px 18px;max-width:760px;max-height:88vh;overflow:auto;line-height:1.65}
+  .box h3{margin:6px 0;font-size:var(--fs);color:var(--teal)} .box ul{margin:0;padding-left:20px} .box code{color:var(--amber)}
+  /* 直向持倉表單 */
+  #form{display:none}
+  body.editing #main{display:none} body.editing #form{display:block}
+  .fwrap{max-width:520px;margin:0 auto}
+  .fhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .fhead h2{font-size:18px;margin:0;color:var(--teal)}
+  .frow{display:grid;grid-template-columns:64px 1fr;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--grid)}
+  .frow .nm{font:700 17px var(--mono)} .frow .now{grid-column:2;font:13px var(--mono);color:var(--dim)}
+  .frow input{font-size:18px;padding:8px 10px;width:100%}
+  .chips{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap} .chips button{font:15px var(--mono);padding:6px 14px}
+  .fnote{font-size:13px;color:var(--dim);line-height:1.6;margin-top:8px}
+  .fbtns{display:flex;gap:10px;margin-top:14px} .fbtns button{flex:1;font-size:17px;padding:10px}
+  /* 手機橫放：再壓縮 */
+  @media (max-height:520px){
+    :root{--fs:13px;--pad:10px}
+    body{padding-bottom:4px}
+    .cd{font-size:24px;min-width:62px} .cd small{font-size:10px} .bmsg{font-size:14px}
+    .banner{padding:3px 10px;margin:4px 0} td{padding:2px 7px} th{padding:3px 7px} button{padding:3px 9px}
+    .foot{gap:12px;margin-top:4px} .foot .big{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<div id="main" class="wrap">
+  <div class="top">
+    <h1>單向閥</h1>
+    <div class="stat" id="stat"></div>
+    <div class="btns">
+      <button id="bq">更新報價</button><button id="bd">更新收盤</button><button class="primary" id="bh2">更新持倉</button>
+      <button id="bh">說明</button><button id="be" class="err" style="display:none"></button>
+    </div>
+  </div>
+  <div id="stale"></div>
+  <div class="banner" id="banner"><div class="cd d">…<small>載入中</small></div></div>
+  <div class="panel">
+    <table>
+      <thead><tr>
+        <th>閥門</th><th>項目</th><th>現值</th><th>實際</th><th>目標</th><th>目標金額</th>
+        <th>最新價</th><th>建議買賣</th><th>約當金額</th><th>理論累積</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <div class="foot" id="foot"></div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div id="form"><div class="fwrap">
+  <div class="fhead"><h2>更新持倉</h2><span class="d" id="fasof"></span></div>
+  <div id="frows"></div>
+  <div class="chips"><span class="d" style="align-self:center">插入：</span>
+    <button data-ins="USD">USD</button><button data-ins="NTD">NTD</button><button data-ins="+">＋</button></div>
+  <div class="fnote">填股數（如 <code>12</code>）或金額（如 <code>2862USD</code>、<code>70159NTD</code>，可用 ＋ 相加）。USD 列直接填美元。<br>
+    只填要改的列，空白維持原持倉；要歸零請填 <code>0</code>。</div>
+  <div class="msg" id="fmsg"></div>
+  <div class="fbtns"><button id="fcancel">取消</button><button class="primary" id="fsave">儲存</button></div>
+</div></div>
+
+<div class="modal" id="help"><div class="box">
+  <h3>剩餘天數</h3>
+  <ul>
+    <li>距離建議操作還有幾個交易日：<span class="g">≥5 綠</span>、<span class="y">3–4 黃</span>、<span class="r">0–2 紅</span>；<b>0＝今天就要操作</b>。</li>
+    <li>平常倒數到下一次例行檢查（每 21 個交易日，偏離超過 5% 的列才調整）。閥門事件、閥門關閉仍持有、尚未建倉會直接歸零。</li>
+    <li>黃燈「觀察 3/5」＝再 2 天條件都成立就開啟；綠燈旁的百分比＝距出場線還有多遠（收盤計）。</li>
+  </ul>
+  <h3>規則</h3>
+  <ul>
+    <li>目標比例以最新收盤計算，一天內固定；股數在開盤中以近 20 分鐘均價換算，休市時用最新成交價。</li>
+    <li>USD 至少保留 $100，零頭由 SGOV 吸收；手續費以 0.1% 計。資金不足時先減少 SGOV、再減少買進。</li>
+    <li>琥珀色列＝今天需要執行（原因寫在上方橫幅）；其餘列的建議只供參考（淡色）。</li>
+    <li>收盤資料過期時建議會停在舊資料並警示，不會用即時價推算收盤。</li>
+    <li>理論累積為策略理論值（不依你的實際操作），起始日可在底部修改。</li>
+    <li>持倉與設定只存在這台裝置上。</li>
+  </ul>
+  <div class="d" id="ver" style="margin-top:6px"></div>
+  <div style="text-align:right;margin-top:8px"><button data-close>關閉</button></div>
+</div></div>
+<div class="modal" id="errbox"><div class="box"><h3>資料提示</h3><div id="errlist"></div>
+  <div style="text-align:right;margin-top:8px"><button data-close>關閉</button></div></div></div>
+
+<script src="core.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let toastT=null; function toast(html,ms=3500){const m=$("msg"); m.innerHTML=html; m.classList.add("on"); clearTimeout(toastT); if(ms) toastT=setTimeout(()=>m.classList.remove("on"),ms);}
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const plug=name=>{try{return NATIVE?(window.Capacitor.Plugins&&window.Capacitor.Plugins[name])||window.Capacitor.registerPlugin(name):null}catch(e){return null}};
+const HTTP=plug("CapacitorHttp"), ORI=plug("ScreenOrientation");
+// 網路：App 內用原生連線（不受瀏覽器跨網域限制）；電腦瀏覽器走本機代理
+NSPH.Yahoo.http=async url=>{
+  if(NATIVE&&HTTP){
+    const r=await HTTP.get({url,headers:{"User-Agent":"Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36","Accept":"application/json"}});
+    if(r.status>=400) throw new Error("HTTP "+r.status);
+    return typeof r.data==="string"?JSON.parse(r.data):r.data;
+  }
+  const r=await fetch("/proxy?u="+encodeURIComponent(url)); if(!r.ok) throw new Error("HTTP "+r.status); return r.json();
+};
+const lock=o=>{try{ORI&&ORI.lock({orientation:o})}catch(e){}};
+
+let app=null,S=null,busy=false;
+const usd=(v,d=0)=>v==null?"—":(v<0?"−$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(v,d=1,sign=false)=>v==null?"—":(sign&&v>0?"+":"")+(v*100).toFixed(d).replace("-","−")+"%";
+const fmtT=s=>{if(!s)return"—";const d=new Date(s*1000);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+const sh=x=>Number.isInteger(x)?String(x):x.toFixed(2);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function light(r){
+  if(r.light==="green") return `<span class="g"><span class="dot" style="background:var(--green)"></span>開</span>`+(r.dist_exit!=null?` <span class="d">${pct(r.dist_exit)}</span>`:"");
+  if(r.light==="yellow") return `<span class="y"><span class="dot" style="background:var(--yellow)"></span>觀察 ${r.obs}/${r.hold}</span>`;
+  if(r.light==="red") return `<span class="r"><span class="dot" style="background:var(--red)"></span>關</span>`;
+  if(r.light==="raw") return `<span class="d">直接持有</span>`;
+  if(r.light==="cash") return `<span class="d">現金</span>`;
+  return `<span class="d">≥ ${usd(S.params.usd_floor)}</span>`;
+}
+function render(){
+  if(!app) return; S=app.state();
+  $("stat").innerHTML=`<span class="badge ${S.market_open?"open":"closed"}">${S.market_open?"交易中":"休市"}</span> 收盤 ${S.last_close} · 報價 ${fmtT(S.quote_time)}`;
+  $("stale").innerHTML=S.updating?`<div class="warn info">⟳ 正在更新收盤資料與報價……</div>`:
+    S.stale?`<div class="warn">⚠ 收盤資料停在 ${S.last_close}，應已有 ${S.expected_close}。建議凍結在舊資料上，請按「更新收盤」（臨時休市可忽略）。</div>`:"";
+  const need=S.rows.filter(r=>r.action&&r.name!=="SGOV");
+  const d=(S.events.length||need.length)?0:(S.countdown===0?S.params.check_freq:S.countdown);
+  const cls=d>=5?"g":d>=3?"y":"r"; let m;
+  if(d===0){const why=[...S.events,...need.map(r=>`${r.name}：${r.why}`)];
+    m=`<b>今天需要操作</b>：${need.map(r=>r.name).join("、")||S.events.join("、")}<div class="why">${[...new Set(why)].join("　")}</div>`;}
+  else m=`今天不需操作 · 到下次例行檢查還有 ${d} 個交易日<div class="why">閥門事件會讓天數直接歸零</div>`;
+  $("banner").innerHTML=`<div class="cd ${cls}">${d}<small>剩餘天數</small></div><div class="bmsg">${m}</div>`;
+  $("banner").style.borderColor=d<=2?"#6A3A2A":d<=4?"#6A5422":"#24402C";
+  let h="";
+  for(const r of S.rows){
+    if(r.kind==="usd"){h+=`<tr><td>${light(r)}</td><td class="name">USD</td><td>${usd(r.value)}</td><td>—</td><td>—</td><td>${usd(S.params.usd_floor)}</td><td>—</td><td class="d">交易後</td><td class="d">${usd(r.usd_after)}</td><td>—</td></tr>`;continue;}
+    let sug="—",amt="";
+    if(Math.abs(r.delta)>1e-9){sug=`<span class="${r.delta>0?"buy":"sell"}">${r.delta>0?"買 +":"賣 −"}${sh(Math.abs(r.delta))}</span>`;amt=usd(Math.abs(r.delta_value));}
+    if(r.action) sug=`<span class="flag">⚑</span> `+sug; else {sug=`<span class="muted">${sug}</span>`;amt=`<span class="muted">${amt}</span>`;}
+    h+=`<tr class="${r.action?"act":""}"><td>${light(r)}</td><td class="name">${r.name}</td><td>${usd(r.value)}</td><td>${pct(r.actual_w)}</td><td>${pct(r.target_w)}</td>`+
+       `<td>${usd(r.target_value)}</td><td>${r.price!=null?usd(r.price,2):"—"}</td><td>${sug}</td><td>${amt}</td><td>${pct(r.theory,1,true)}</td></tr>`;
+  }
+  h+=`<tr class="total"><td></td><td>合計</td><td>${usd(S.total)}</td><td>100%</td><td></td><td>${usd(S.investable)}</td><td colspan="4" class="d">NT$${S.total_twd!=null?Math.round(S.total_twd).toLocaleString("en-US"):"—"}</td></tr>`;
+  $("tb").innerHTML=h;
+  $("foot").innerHTML=`<span>理論累積 <b class="big">${pct(S.theory_usd,2,true)}</b> 美元 · <b class="big">${pct(S.theory_twd,2,true)}</b> 台幣</span>`+
+    `<span>匯率 <b>${S.fx?S.fx.toFixed(3):"—"}</b>（起始 ${S.fx_start?S.fx_start.toFixed(3):"—"}）</span>`+
+    `<span>起始日 <input type="date" id="sd" value="${S.start_date}"> <button id="bsd">套用</button></span>`;
+  $("bsd").onclick=()=>{try{app.setStart($("sd").value);run(()=>app.updateDaily(),"起始日已更新")}catch(e){toast(`<span class="err">${esc(e.message)}</span>`,6000)}};
+  const be=$("be"); be.style.display=S.errors.length?"":"none"; be.textContent=`提示 ${S.errors.length}`;
+  $("errlist").innerHTML=S.errors.map(e=>"<div>"+esc(e)+"</div>").join("");
+}
+async function run(fn,ok){
+  if(busy) return; busy=true; toast("處理中……",0);
+  try{const r=await fn(); toast(r===false?"剛更新過，請稍候幾秒再按":ok);}
+  catch(e){toast(`<span class="err">${esc(e.message)}</span>`,6000)}
+  finally{busy=false; render();}
+}
+// ── 持倉表單（直向）──
+let focused=null;
+function openForm(){
+  const rows=S.rows; $("fasof").textContent=S.holdings_asof?"上次 "+S.holdings_asof.replace("T"," "):"尚未填寫";
+  $("frows").innerHTML=rows.map(r=>{
+    const cur=r.kind==="usd"?usd(r.value,2):(sh(r.shares||0)+" 股");
+    return `<div class="frow"><div class="nm">${r.name}</div><input data-n="${r.name}" autocomplete="off" autocapitalize="characters" placeholder="${esc(cur)}">`+
+           `<div class="now">目前 ${esc(cur)}${r.input?"　·　上次輸入 "+esc(r.input):""}</div></div>`}).join("");
+  document.querySelectorAll("#frows input").forEach(el=>el.onfocus=()=>focused=el);
+  $("fmsg").textContent=""; document.body.classList.add("editing"); lock("portrait"); window.scrollTo(0,0);
+}
+function closeForm(){document.body.classList.remove("editing"); lock("landscape"); render();}
+document.querySelectorAll("[data-ins]").forEach(b=>b.onmousedown=b.ontouchstart=e=>{e.preventDefault(); if(!focused)return; focused.value+=b.dataset.ins; focused.focus();});
+$("fcancel").onclick=closeForm;
+$("fsave").onclick=()=>{
+  const inputs={}; document.querySelectorAll("#frows input").forEach(el=>{if(el.value.trim()!=="") inputs[el.dataset.n]=el.value.trim();});
+  if(!Object.keys(inputs).length){closeForm();return;}
+  try{app.saveHoldings(inputs); closeForm(); toast("持倉已儲存（只更新有填的列）");}
+  catch(e){$("fmsg").innerHTML=`<span class="err">${esc(e.message)}</span>`}
+};
+$("bq").onclick=()=>run(()=>app.refreshQuotes(true),"報價已更新");
+$("bd").onclick=()=>run(async()=>{await app.updateDaily(); await app.refreshQuotes();},"收盤資料已更新");
+$("bh2").onclick=()=>{if(S) openForm();};
+$("bh").onclick=()=>$("help").classList.add("on");
+$("be").onclick=()=>$("errbox").classList.add("on");
+document.querySelectorAll(".modal").forEach(m=>m.onclick=e=>{if(e.target===m||e.target.hasAttribute("data-close"))m.classList.remove("on")});
+
+async function checkDaily(){
+  if(app.dates().at(-1)<NSPH.expectedLastClose()){app.updating=true; render(); try{await app.updateDaily();}finally{app.updating=false;}}
+}
+async function boot(){
+  lock("landscape");
+  fetch("build.json").then(r=>r.ok?r.json():null).then(b=>{if(b)$("ver").textContent=`版本：第 ${b.build} 次打包（${b.date}，${b.commit}）`}).catch(()=>{});
+  const base=await (await fetch("base_returns.json")).json();
+  app=new NSPH.App(base,window.localStorage); render();
+  try{await checkDaily(); await app.refreshQuotes();}catch(e){} render();
+  let lastDaily=Date.now(), lastQuote=Date.now();
+  setInterval(async()=>{
+    if(busy||document.body.classList.contains("editing")) return;
+    try{
+      if(NSPH.marketOpen()&&Date.now()-lastQuote>app.cfg.auto_refresh_sec*1000){lastQuote=Date.now(); await app.refreshQuotes();}
+      if(Date.now()-lastDaily>30*60*1000){lastDaily=Date.now(); await checkDaily();}
+    }catch(e){}
+    render();
+  },15000);
+  document.addEventListener("visibilitychange",async()=>{
+    if(document.visibilityState!=="visible"||busy) return;
+    try{await checkDaily(); await app.refreshQuotes();}catch(e){} lastQuote=Date.now(); render();
+  });
+}
+boot().catch(e=>{$("banner").innerHTML=`<div class="err">啟動失敗：${esc(e.message)}</div>`});
+</script>
+</body>
+</html>
